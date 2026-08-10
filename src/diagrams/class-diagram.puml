@@ -1,0 +1,75 @@
+@startuml
+title Banking Application - Class Diagram
+
+class Main {
+  +main(String[] args)
+}
+
+class BankingApplication {
+  -Scanner scanner
+  -BankService bankService
+  +start()
+  -showMainMenu()
+  -showAccountMenu(Account)
+}
+
+class BankService {
+  -AccountRepository accountRepository
+  +createAccount(String, String, String): Account
+  +login(String, String): Account
+  +deposit(String, double)
+  +withdraw(String, double)
+  +transfer(String, String, double)
+  +getTransactions(String): List<Transaction>
+}
+
+class AccountRepository {
+  -Map<String, Account> accounts
+  +save(Account)
+  +findByAccountNumber(String): Account
+  +exists(String): boolean
+  +findAll(): Collection<Account>
+}
+
+class Account {
+  -String accountNumber
+  -String customerName
+  -String phone
+  -String pin
+  -double balance
+  -List<Transaction> transactions
+  +deposit(double)
+  +withdraw(double)
+  +addTransaction(Transaction)
+}
+
+class Transaction {
+  -String transactionId
+  -LocalDateTime dateTime
+  -TransactionType type
+  -double amount
+  -String description
+  -double balanceAfter
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER_SENT
+  TRANSFER_RECEIVED
+}
+
+class IdGenerator {
+  {static} +nextAccountNumber(): String
+  {static} +nextTransactionId(): String
+}
+
+Main --> BankingApplication
+BankingApplication --> BankService
+BankService --> AccountRepository
+BankService --> Account
+AccountRepository "1" o-- "*" Account
+Account "1" o-- "*" Transaction
+Transaction --> TransactionType
+BankService --> IdGenerator
+@enduml

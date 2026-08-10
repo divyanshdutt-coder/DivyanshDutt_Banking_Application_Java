@@ -1,0 +1,21 @@
+@startuml
+title Login Sequence
+
+actor Customer
+participant BankingApplication
+participant BankService
+participant AccountRepository
+
+Customer -> BankingApplication: Enter account number + PIN
+BankingApplication -> BankService: login(accountNumber, pin)
+BankService -> AccountRepository: findByAccountNumber(accountNumber)
+AccountRepository --> BankService: Account / null
+
+alt Account exists and PIN matches
+    BankService --> BankingApplication: Account
+    BankingApplication --> Customer: Login successful + account menu
+else Invalid credentials
+    BankService --> BankingApplication: null
+    BankingApplication --> Customer: Invalid account/PIN
+end
+@enduml

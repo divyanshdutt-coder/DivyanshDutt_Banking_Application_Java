@@ -1,0 +1,27 @@
+@startuml
+title Money Transfer Sequence
+
+actor Customer
+participant BankingApplication
+participant BankService
+participant AccountRepository
+participant Account
+
+Customer -> BankingApplication: Enter receiver + amount
+BankingApplication -> BankService: transfer(sender, receiver, amount)
+BankService -> AccountRepository: findByAccountNumber(sender)
+AccountRepository --> BankService: Sender Account
+BankService -> AccountRepository: findByAccountNumber(receiver)
+AccountRepository --> BankService: Receiver Account
+
+alt Valid accounts, positive amount, sufficient balance
+    BankService -> Account: sender.withdraw(amount)
+    BankService -> Account: receiver.deposit(amount)
+    BankService -> Account: add transfer transactions
+    BankService --> BankingApplication: Success
+    BankingApplication --> Customer: Transfer completed
+else Validation failure
+    BankService --> BankingApplication: Error
+    BankingApplication --> Customer: Display error
+end
+@enduml
